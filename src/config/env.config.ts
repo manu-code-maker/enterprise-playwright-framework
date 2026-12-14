@@ -10,7 +10,8 @@ const envSchema = z.object({
   STANDARD_PASSWORD: z.string().default('secret_sauce'),
   LOCKED_USER: z.string().default('locked_out_user'),
   DEFAULT_TIMEOUT: z.coerce.number().default(15000),
-  CI: z.coerce.boolean().default(false),
+  // z.coerce.boolean() would turn the string "false" into true, so parse explicitly
+  CI: z.string().default('false').transform((v) => ['true', '1'].includes(v.trim().toLowerCase())),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

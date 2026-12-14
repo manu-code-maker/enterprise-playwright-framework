@@ -18,7 +18,7 @@ This framework delivers an **industrial-grade test automation architecture** eng
 Designed around modern QA architecture best practices, it combines:
 1. **Advanced Page Object Model (POM) + Component Object Model (COM)**: Strict encapsulation of UI interactions and reusable components (e.g. `NavbarComponent`, `CartBadge`).
 2. **Fixture Inversion of Control (IoC)**: Modular dependency injection extending `@playwright/test` to supply pre-instantiated, typed pages and API clients directly into test signatures.
-3. **Session Reusability (`storageState`)**: Dedicated setup project logs in once, saving session cookies/tokens to `.auth/user.json`. Downstream E2E specs start already authenticated, reducing regression runtimes by over **60%**.
+3. **Session Reusability (`storageState`)**: Dedicated setup project logs in once, saving session cookies/tokens to `.auth/user.json`. Downstream E2E specs start already authenticated, avoiding a UI login in every test.
 4. **Hybrid API & Contract Testing**: Direct HTTP assertions validated against strict [Zod](https://zod.dev/) schemas (`z.strictObject`), immediately flagging API payload drift or unannounced backend changes.
 5. **Deterministic Network Interception**: Built-in mock routing fixtures simulating HTTP 500 downstream errors, latency throttling, and empty states without relying on staging backend availability.
 6. **Parallel Sharding Matrix**: Native GitHub Actions 4-shard execution with automatic blob report aggregation into a consolidated Playwright HTML report.
@@ -32,10 +32,10 @@ flowchart TD
     subgraph CI["GitHub Actions CI Pipeline"]
         PR["PR / Main Push"] --> Lint["TypeCheck & Unit Contracts (Bun)"]
         Lint --> Shards{"Parallel Sharding Matrix (x4)"}
-        Shards --> S1["Shard 1/4 (Chrome E2E)"]
-        Shards --> S2["Shard 2/4 (Chrome E2E)"]
-        Shards --> S3["Shard 3/4 (API Contracts)"]
-        Shards --> S4["Shard 4/4 (Network Mocks)"]
+        Shards --> S1["Shard 1/4"]
+        Shards --> S2["Shard 2/4"]
+        Shards --> S3["Shard 3/4"]
+        Shards --> S4["Shard 4/4"]
         S1 & S2 & S3 & S4 --> Blob["Merge Blob Reports"]
         Blob --> Report["Publish Consolidated HTML & Trace Artifacts"]
     end
@@ -58,7 +58,7 @@ flowchart TD
 
 ```text
 enterprise-playwright-framework/
-├── ci/
+├── .github/workflows/
 │   └── playwright.yml                # 4-shard parallel matrix + report consolidation
 ├── .gitignore                        # Strict safe-git-publishing filter
 ├── AGENTS.md                         # Strict constitution for AI coding agents
@@ -122,7 +122,7 @@ bun install   # or npm install
 ### 3. Execution Commands
 ```bash
 # Run fast contract and factory unit tests (Bun ~50ms)
-bun test
+bun run test:unit
 
 # Run full Playwright test suite (headless)
 bun run test
